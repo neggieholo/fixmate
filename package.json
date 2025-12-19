@@ -1,0 +1,35 @@
+{
+  "name": "maintenance",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "ngrok": "ngrok http 3000",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "chart.js": "^4.5.1",
+    "localforage": "^1.10.0",
+    "lucide-react": "^0.548.0",
+    "next": "16.0.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-icons": "^5.5.0",
+    "react-toastify": "^11.0.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "daisyui": "^5.3.9",
+    "eslint": "^9",
+    "eslint-config-next": "16.0.0",
+    "ngrok": "^5.0.0-beta.2",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "browserslist": "> 1%"
+}
