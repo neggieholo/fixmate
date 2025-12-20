@@ -104,17 +104,25 @@ export default function AssetTypesPage() {
           subcategory_id: selectedSubcategory
         })
       });
-      if (!res.ok) throw new Error();
-      const created = await res.json();
-      setAssetTypes(prev => [...prev, created]);
-      setNewAssetType("");
-      toast.success("Asset type created");
-    } catch {
-      toast.error("Failed to create asset type");
-    } finally {
-      setCreating(false);
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      // display backend error message
+      throw new Error(data?.error || "Failed to create asset type");
     }
+
+    setAssetTypes(prev => [...prev, data]);
+    setNewAssetType("");
+    toast.success("Asset type created");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (err: string | any) {
+    toast.error(err.message || "Failed to create asset type");
+  } finally {
+    setCreating(false);
+  }
   };
+
 
   /* ---------------- Edit Asset Type ---------------- */
   const handleSaveEdit = async (id: number) => {

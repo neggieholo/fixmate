@@ -16,9 +16,7 @@ export default function CreateAssetCategoryMobile() {
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
   const [categoriesLoading, setCategoriesLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
   const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
-  const [refreshFlag, setRefreshFlag] = useState(false);
 
   const [editId, setEditId] = useState<number | null>(null);
   const [editName, setEditName] = useState<string>("");
@@ -58,19 +56,18 @@ export default function CreateAssetCategoryMobile() {
     };
 
     fetchCategories();
-  }, [BASE_URL, refreshFlag]);
+  }, [BASE_URL]);
 
   // Add category
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!name.trim()) {
-      setError("Category name is required");
+      toast.error("Category name is required");
       return;
     }
 
     setLoading(true);
-    setError(null);
     const normalizedName = name.trim().toLowerCase();
 
     try {
@@ -92,10 +89,9 @@ export default function CreateAssetCategoryMobile() {
 
       setName("");
       setCategories(prev => [...prev, category]);
-      setRefreshFlag(prev => !prev);
 
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      toast.error(err instanceof Error ? err.message : "Unexpected error");
     } finally {
       setLoading(false);
     }
@@ -148,7 +144,7 @@ export default function CreateAssetCategoryMobile() {
       const response = await fetch(`${BASE_URL}/api/asset_categories/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: editName.trim() }),
+        body: JSON.stringify({ name: editName.trim().toLowerCase() }),
         credentials: 'include'
       });
 
@@ -171,7 +167,9 @@ export default function CreateAssetCategoryMobile() {
       {/* Create Category Form */}
       <div className="card w-full bg-base-100 shadow-md border border-base-200 mb-4">
         <div className="card-body">
-          <h2 className="card-title text-xl font-bold mb-4">Create New Asset Category</h2>
+          <div className="font-bold text-lg flex items-center gap-2 text-primary">
+            <p className="text-lg font-bold">ADD CATEGORY</p>
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <input
@@ -179,9 +177,8 @@ export default function CreateAssetCategoryMobile() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Mechanical Equipment"
-              className={`input input-bordered w-full ${error ? "input-error" : ""}`}
+              className={'input input-bordered w-full'}
             />
-            {error && <p className="text-error text-sm">⚠️ {error}</p>}
 
             <button
               type="submit"

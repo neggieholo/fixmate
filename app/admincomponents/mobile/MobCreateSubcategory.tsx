@@ -2,7 +2,7 @@
 
 import { useState, useEffect, FormEvent, useMemo } from "react";
 import { toast } from "react-toastify";
-import { Edit, Trash2, Check, X, Plus } from "lucide-react";
+import { Edit, Trash2, Check, X } from "lucide-react";
 import ConfirmModal from "@/app/utlis/ConfirmModal";
 
 interface AssetCategory {
@@ -126,13 +126,11 @@ export default function AssetSubcategoriesPageMobile() {
       <main className="flex-1 overflow-y-auto p-3 flex flex-col gap-4">
         
         {/* --- Create Section (Compact) --- */}
-        <section className="collapse collapse-arrow bg-base-100 shadow-sm border border-base-300 rounded-xl">
-          <input type="checkbox" /> 
-          <div className="collapse-title font-bold text-sm flex items-center gap-2">
-            <Plus size={18} className="text-primary" /> 
-            <p className="text-xl font-bold mb-4">ADD NEW SUBCATEGORY</p>
+        <section className="bg-base-100 shadow-md border border-base-300 rounded-xl">
+          <div className="font-bold text-lg flex items-center gap-2 text-primary mx-4 mt-4">
+            <p className="text-lg font-bold">ADD NEW SUBCATEGORY</p>
           </div>
-          <div className="collapse-content">
+          <div className="p-4">
             <form onSubmit={handleSubmit} className="flex flex-col gap-3 pt-2">
               <select
                 className="select select-bordered select-sm w-full"

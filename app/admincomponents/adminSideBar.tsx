@@ -5,10 +5,14 @@ import { Power, Layers, Tag, Grid, ClipboardList, Calendar, Settings } from "luc
 
 const AdminSideBar = () => {
     const router = useRouter();
-    const pathname = usePathname();
-
-    const isActive = (path: string) => pathname === path;
+    const pathname = usePathname();    
     const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+
+    const isActive = (key: string) => {
+        const segment = pathname.split("/")[2];
+        return segment?.includes(key);
+    };
+
 
     const handleLogout = async () => {
         await fetch(`${BASE_URL}/api/logout`, {
@@ -32,21 +36,21 @@ const AdminSideBar = () => {
                         <button
                             onClick={() => router.push("/admin/assets_category")}
                             className={`btn w-full justify-start gap-3 normal-case rounded-lg font-bold shadow-md
-                                ${isActive("admin/assets_category") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
+                                ${isActive("assets_category") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
                         >
                             <Layers size={20} /> Category
                         </button>
                         <button
                             onClick={() => router.push("/admin/assets_subcategory")}
                             className={`btn w-full justify-start gap-3 normal-case rounded-lg font-bold shadow-md
-                                ${isActive("/admin/assets_subcategory") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
+                                ${isActive("assets_subcategory") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
                         >
                             <Tag size={20} /> Subcategory
                         </button>
                         <button
                             onClick={() => router.push("/admin/assets_type")}
                             className={`btn w-full justify-start gap-3 normal-case rounded-lg font-bold shadow-md
-                                ${isActive("/admin/assets_type") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
+                                ${isActive("assets_type") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
                         >
                             <Grid size={20} /> Type
                         </button>
@@ -56,23 +60,23 @@ const AdminSideBar = () => {
                     <div className="flex flex-col gap-2">
                         <span className="text-sm font-bold text-gray-500 uppercase">Tasks</span>
                         <button
-                            onClick={() => router.push("/admin/tasks_category")}
+                            onClick={() => router.push("/admin/task_category")}
                             className={`btn w-full justify-start gap-3 normal-case rounded-lg font-bold shadow-md
-                                ${isActive("/admin/tasks_category") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
+                                ${isActive("task_category") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
                         >
                             <ClipboardList size={20} /> Category
                         </button>
                         <button
-                            onClick={() => router.push("/admin_tasks")}
+                            onClick={() => router.push("/admin/suggested_tasks")}
                             className={`btn w-full justify-start gap-3 normal-case rounded-lg font-bold shadow-md
-                                ${isActive("/admin_tasks") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
+                                ${isActive("suggested_tasks") ? "bg-primary/20 text-white" : "btn-ghost hover:bg-primary/20 text-base-content"}`}
                         >
                             <Calendar size={20} /> Tasks
                         </button>
                     </div>
 
                     {/* Settings Group */}
-                    <div className="flex flex-col gap-2">
+                    {/* <div className="flex flex-col gap-2">
                         <button
                             onClick={() => router.push("/admin/settings")}
                             className={`btn w-full justify-start gap-3 normal-case rounded-lg font-bold shadow-md
@@ -80,7 +84,7 @@ const AdminSideBar = () => {
                         >
                             <Settings size={20} /> Settings
                         </button>
-                    </div>
+                    </div> */}
                 </div>
             </div>
 

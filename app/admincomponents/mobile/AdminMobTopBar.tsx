@@ -27,11 +27,11 @@ const AdminMobTopBar = () => {
             
       {/* Settings & Logout separate row */}
       <div className="flex justify-evenly gap-3 px-2 py-1 mt-1">
-        <button
+        {/* <button
           onClick={() => router.push("/home/settings")}
         >
           <Settings size={20} />
-        </button>
+        </button> */}
 
         <button
           onClick={handleLogout}

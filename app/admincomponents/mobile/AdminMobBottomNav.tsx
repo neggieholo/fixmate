@@ -22,8 +22,8 @@ const AdminBottomNav = () => {
     {
       label: "Tasks",
       items: [
-        { path: "/admin/tasks_category", icon: <ClipboardList size={20} />, label: "Category" },
-        { path: "/admin/tasks", icon: <Calendar size={20} />, label: "Tasks" },
+        { path: "/admin/task_category", icon: <ClipboardList size={20} />, label: "Category" },
+        { path: "/admin/suggested_tasks", icon: <Calendar size={20} />, label: "Tasks" },
       ],
     },
   ];

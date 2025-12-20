@@ -16,9 +16,7 @@ export default function CreateAssetCategory() {
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
   const [categoriesLoading, setCategoriesLoading] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
   const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
-  const [refreshFlag, setRefreshFlag] = useState(false);
 
   const [editId, setEditId] = useState<number | null>(null);
   const [editName, setEditName] = useState<string>("");
@@ -58,19 +56,18 @@ export default function CreateAssetCategory() {
     };
 
     fetchCategories();
-  }, [BASE_URL, refreshFlag]);
+  }, [BASE_URL]);
 
   // Add category
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!name.trim()) {
-      setError("Category name is required");
+      toast.error("Category name is required");
       return;
     }
 
     setLoading(true);
-    setError(null);
     const normalizedName = name.trim().toLowerCase();
 
     try {
@@ -92,10 +89,9 @@ export default function CreateAssetCategory() {
 
       setName("");
       setCategories(prev => [...prev, category]);
-      setRefreshFlag(prev => !prev);
 
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unexpected error");
+      toast.error(err instanceof Error ? err.message : "Unexpected error");
     } finally {
       setLoading(false);
     }
@@ -148,7 +144,7 @@ export default function CreateAssetCategory() {
       const response = await fetch(`${BASE_URL}/api/asset_categories/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: editName.trim().toLocaleLowerCase() }),
+        body: JSON.stringify({ name: editName.trim().toLowerCase() }),
         credentials: 'include'
       });
 
@@ -188,16 +184,9 @@ export default function CreateAssetCategory() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Mechanical Equipment"
-                  className={`input input-bordered focus:input-primary ${error ? "input-error" : ""}`}
+                  className={'input input-bordered focus:input-primary'}
                 />
               </div>
-
-              {error && (
-                <div className="text-error text-sm font-medium px-1 mt-1">
-                  ⚠️ {error}
-                </div>
-              )}
-
               <div className="card-actions justify-end mt-12">
                 <button
                   type="submit"
