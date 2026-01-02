@@ -63,9 +63,10 @@ const ViewAssetMobile: React.FC<Props> = ({ asset }) => {
                     )}
 
                     {/* Fields */}
-                    <div className="space-y-3">
+                    <div className="space-y-3 capitalize">
                         <Field label="Name" value={asset.name} />
                         <Field label="Category" value={asset.category} />
+                        <Field label="Subcategory" value={asset.subcategory} />
                         <Field label="Manufacturer" value={asset.manufacturer} />
                         <Field label="Model" value={asset.model} />
                         <Field label="Serial Number" value={asset.serial_number} />
@@ -89,7 +90,7 @@ const ViewAssetMobile: React.FC<Props> = ({ asset }) => {
                                     Notes
                                 </span>
                             </label>
-                            <div className="textarea textarea-bordered w-full p-3 bg-base-100 min-h-[100px]">
+                            <div className="textarea textarea-bordered w-full p-3 bg-base-100 min-h-[100px] capitalize">
                                 {asset.notes}
                             </div>
                         </div>

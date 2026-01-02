@@ -67,9 +67,10 @@ const ViewAssetPage: React.FC<Props> = ({ asset }) => {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 capitalize">
                 <Field label="Name" value={asset.name} />
                 <Field label="Category" value={asset.category} />
+                <Field label="Subcategory" value={asset.subcategory} />
                 <Field label="Manufacturer" value={asset.manufacturer} />
                 <Field label="Model" value={asset.model} />
                 <Field label="Serial Number" value={asset.serial_number} />
@@ -88,7 +89,7 @@ const ViewAssetPage: React.FC<Props> = ({ asset }) => {
             {asset.notes && (
                 <div>
                     <h3 className="font-semibold text-lg">Notes</h3>
-                    <p className="bg-base-100 p-3 rounded-lg shadow-sm">
+                    <p className="bg-base-100 p-3 rounded-lg shadow-sm capitalize">
                         {asset.notes}
                     </p>
                 </div>

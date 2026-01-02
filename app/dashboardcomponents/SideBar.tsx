@@ -27,7 +27,7 @@ const SideBar = () => {
 
 
     return (
-        <aside className="w-64 bg-secondary/10 p-4 flex flex-col justify-between h-screen">
+        <aside className="w-64 bg-secondary/10 p-6 flex flex-col justify-between h-screen">
             <div className="flex flex-col gap-6">
                 <div className="flex items-center gap-3 text-2xl font-bold text-primary mb-6">
                     <span className="text-3xl">🛠️</span> FixMate

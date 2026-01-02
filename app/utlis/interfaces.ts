@@ -39,7 +39,7 @@ export interface Asset {
     id: number;
     name: string;
     category: string;
-
+    subcategory: string;
     manufacturer?: string;
     model?: string;
     serial_number?: string;
@@ -112,3 +112,7 @@ export interface Task {
 }
 
 
+export interface AssetCategory {
+    id: number;
+    name: string;
+}
