@@ -17,14 +17,15 @@ const UpdateSchedulePage: React.FC<Props> = ({ schedule }) => {
     // Original schedule data for change detection
     const originalData = useMemo(
         () => ({
-            title: schedule.schedule_name || "",      // editable
-            asset_name: schedule.asset_name || "",      // read-only
-            asset_model: schedule.asset_model || "",    // read-only
+            title: schedule.schedule_name || "",       // editable
+            asset_name: schedule.asset_name || "",    // read-only
+            asset_model: schedule.asset_model || "",  // read-only
             frequency: schedule.frequency || "daily", // editable
             start_date: schedule.start_date?.slice(0, 10) || "", // read-only
             end_date: schedule.end_date?.slice(0, 10) || "",     // editable
-            status: schedule.status || "active",     // read-only
+            status: schedule.status || "active",      // read-only
             notes: schedule.notes || "",              // editable
+            standard_value: schedule.standard_value || "",  
         }),
         [schedule]
     );
@@ -72,15 +73,15 @@ const UpdateSchedulePage: React.FC<Props> = ({ schedule }) => {
 
         setIsSubmitting(true);
         try {
-            // Only send editable fields
+            // Include standard_value and unit in payload
             const payload = {
                 schedule_name: formData.title,
                 end_date: formData.end_date,
                 notes: formData.notes,
-                frequency: formData.frequency, // include if you want it editable
+                frequency: formData.frequency,
+                standard_value: formData.standard_value
             };
 
-            console.log("Schedule Id:", schedule.id);
             const res = await fetch(`${baseUrl}/api/schedules/update/${schedule.id}`, {
                 method: "PUT",
                 credentials: "include",
@@ -139,11 +140,9 @@ const UpdateSchedulePage: React.FC<Props> = ({ schedule }) => {
                         />
                     </div>
 
-                    {/* Frequency (read-only) */}
+                    {/* Frequency */}
                     <div>
-                        <label className="label">
-                            <span className="label-text">Maintenance Frequency</span>
-                        </label>
+                        <label className="label"><span className="label-text">Maintenance Frequency</span></label>
                         <select
                             name="frequency"
                             value={formData.frequency}
@@ -153,11 +152,23 @@ const UpdateSchedulePage: React.FC<Props> = ({ schedule }) => {
                         >
                             <option value="">Select frequency</option>
                             {frequencies.map((f, i) => (
-                                <option key={i} value={f}>
-                                    {f}
-                                </option>
+                                <option key={i} value={f}>{f}</option>
                             ))}
                         </select>
+                    </div>
+
+                    {/* Standard Value (editable) */}
+                    <div className="flex gap-2">
+                        <div className="flex-1">
+                            <label className="label"><span className="label-text">Standard Value</span></label>
+                            <input
+                                type="text"
+                                name="standard_value"
+                                value={formData.standard_value}
+                                onChange={handleChange}
+                                className="input input-bordered w-full"
+                            />
+                        </div>
                     </div>
 
                     {/* Start Date (read-only) */}
@@ -225,7 +236,6 @@ const UpdateSchedulePage: React.FC<Props> = ({ schedule }) => {
                         </button>
                     </div>
                 </form>
-
             </div>
         </>
     );

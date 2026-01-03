@@ -87,6 +87,7 @@ const AddAssetDetailsForm: React.FC<AddAssetFormProps> = ({category, subcategory
 
       // Handle category, subcategory, and asset type: send id if exists, else name
       if (formData.category.id) formDataToSend.append("category_name", formData.category.name);
+      if (formData.subcategory.id) formDataToSend.append("subcategory_id", formData.subcategory.id.toString());
 
       if (formData.assetType.id) formDataToSend.append("asset_type_id", formData.assetType.id.toString());
       else formDataToSend.append("asset_type_name", formData.assetType.name);

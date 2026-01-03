@@ -19,7 +19,7 @@ const AdminSideBar = () => {
             method: "POST",
             credentials: "include",
         });
-        window.location.href = "/";
+        window.location.href = "/admin";
     };
 
     return (

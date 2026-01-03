@@ -14,7 +14,7 @@ const AdminMobTopBar = () => {
         credentials: "include",
         });
         // await localforage.removeItem("user");
-        window.location.href = "/";
+        window.location.href = "/admin";
     };
 
     

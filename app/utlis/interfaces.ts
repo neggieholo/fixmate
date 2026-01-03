@@ -39,11 +39,13 @@ export interface Asset {
     id: number;
     name: string;
     category: string;
-    subcategory: string;
+    subcategory?: string;
     manufacturer?: string;
     model?: string;
+    subcategory_id?: number;
     serial_number?: string;
     location?: string;
+    asset_type_id?: number;
     purchase_date?: string | null;
     warranty_expiry?: string | null;
     status?: string;
@@ -64,14 +66,17 @@ export interface Asset {
 
 
 export interface ScheduleFormData {
-    name: string;
-    linked_asset: string;
-    frequency: string;
-    start_date: string;
-    end_date: string;
-    status: "active" | "paused";
-    notes: string;
+  name: string;
+  linked_asset: Asset | null;
+  task_category: TaskCategorySummary | null;
+  suggested_task: SuggestedTask | null;
+  frequency: string;
+  start_date: string;
+  end_date: string;
+  status: "active" | "inactive";
+  notes: string;
 }
+
 
 export interface TaskFormData {
     asset_id: number | null,
@@ -89,6 +94,7 @@ export interface Schedule {
     frequency: string;
     start_date: string | null;  // ISO string (can be null)
     end_date: string | null;
+    standard_value: string | null;
     notes: string;
     created_at: string;
     updated_at: string;
@@ -115,4 +121,22 @@ export interface Task {
 export interface AssetCategory {
     id: number;
     name: string;
+}
+
+export interface TaskCategorySummary {
+  id: number;
+  name: string;
+  task_count?: number;
+}
+
+export interface SuggestedTask {
+  id?: number;
+  asset_type_id?: number;
+  task_category_id: number;
+  name: string;
+  standard_value?: string | null;
+  unit?: string | null;
+  remarks?: string | null;
+  created_at?: string | null;   // ISO date string
+  updated_at?: string | null;   // ISO date string
 }

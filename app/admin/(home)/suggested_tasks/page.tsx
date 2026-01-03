@@ -1,6 +1,7 @@
 import React from 'react'
 import { headers } from "next/headers";
 import TasksPage from '@/app/admincomponents/CreateSuggestedTask';
+import MobTasksPage from '@/app/admincomponents/mobile/MobCreateSuggestedTasks';
 import { isMobile } from '@/app/landingpagecomponents/mobile/ismobile';
 
 const page = async () => {
@@ -8,7 +9,7 @@ const page = async () => {
     const userAgent = headersList.get("user-agent") || "";
     const mobileCheck = isMobile(userAgent);
     return (
-       <TasksPage/>
+       mobileCheck ? <MobTasksPage/> : <TasksPage/>
     )
 }
 

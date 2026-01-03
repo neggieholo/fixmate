@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { useState, useEffect, useMemo, FormEvent } from "react";
+import { useState, useEffect, useMemo, FormEvent, use } from "react";
 import { toast } from "react-toastify";
 import { Edit, Trash2} from "lucide-react";
 import ConfirmModal from "../utlis/ConfirmModal";
@@ -22,7 +22,7 @@ export default function TasksPage() {
 
   const [selectedCategory, setSelectedCategory] = useState<number | "">("");
   const [selectedSubcategory, setSelectedSubcategory] = useState<number | "">("");
-  const [selectedAssetType, setSelectedAssetType] = useState<number | "">("");
+  const [selectedAssetTypes, setSelectedAssetTypes] = useState<number[]>([]);
   const [selectedTaskCategory, setSelectedTaskCategory] = useState<number | "">("");
 
   const [selectedViewCategory, setSelectedViewCategory] = useState<number | "">("");
@@ -50,6 +50,9 @@ export default function TasksPage() {
     const [deleteId, setDeleteId] = useState<number | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [showDropdown, setShowDropdown] = useState(false);
+    const [refresh, setRefresh] = useState(false);
+
 
 
   /* ---------------- Fetch Data ---------------- */
@@ -64,10 +67,24 @@ export default function TasksPage() {
     fetchData();
   }, [BASE_URL]);
 
+  useEffect(() => {
+    if (selectedSubcategory) {
+      setShowDropdown(true);  // open dropdown when subcategory is selected
+    } else {
+      setShowDropdown(false); // close dropdown if no subcategory
+    }
+  }, [selectedSubcategory, refresh]);
+
+  const assetTypesDropdownToggle = () => {
+  setShowDropdown(false); // always close when Done is clicked
+  };
+
+
+
   /* ---------------- Filtered Lists ---------------- */
-  const filteredSubcategories = useMemo(() => subcategories.filter(s => selectedCategory ? s.category_id === selectedCategory : true), [subcategories, selectedCategory]);
-  const filteredAssetTypes = useMemo(() => assetTypes.filter(a => selectedSubcategory ? a.subcategory_id === selectedSubcategory : true), [assetTypes, selectedSubcategory]);
-  const filteredTaskCategories = useMemo(() => taskCategories.filter(tc => selectedSubcategory ? tc.subcategory_ids.includes(selectedSubcategory as number) : true), [taskCategories, selectedSubcategory]);
+  const filteredSubcategories = useMemo(() => subcategories.filter(s => selectedCategory ? s.category_id === selectedCategory : false), [subcategories, selectedCategory]);
+  const filteredAssetTypes = useMemo(() => assetTypes.filter(a => selectedSubcategory ? a.subcategory_id === selectedSubcategory : false), [assetTypes, selectedSubcategory]);
+  const filteredTaskCategories = useMemo(() => taskCategories.filter(tc => selectedSubcategory ? tc.subcategory_ids.includes(selectedSubcategory as number) : false), [taskCategories, selectedSubcategory]);
   // const filteredTasks = useMemo(() => tasks.filter(t => {
   //   if (selectedTaskCategory && t.task_category_id !== selectedTaskCategory) return false;
   //   if (selectedAssetType && t.asset_type_id !== selectedAssetType) return false;
@@ -76,20 +93,35 @@ export default function TasksPage() {
   //   return true;
   // }), [tasks, selectedCategory, selectedSubcategory, selectedAssetType, selectedTaskCategory, assetTypes, subcategories]);
 
-  const filteredViewSubcategories = useMemo(() => subcategories.filter(s => selectedViewCategory ? s.category_id === selectedViewCategory : true), [subcategories, selectedViewCategory]);
-  const filteredViewAssetTypes = useMemo(() => assetTypes.filter(a => selectedViewSubcategory ? a.subcategory_id === selectedViewSubcategory : true), [assetTypes, selectedViewSubcategory]);
-  const filteredViewTaskCategories = useMemo(() => taskCategories.filter(tc => selectedViewSubcategory ? tc.subcategory_ids.includes(selectedViewSubcategory as number) : true), [taskCategories, selectedViewSubcategory]);
-  const filteredTasks = useMemo(() => tasks.filter(t => {
+  const filteredViewSubcategories = useMemo(() => subcategories.filter(s => selectedViewCategory ? s.category_id === selectedViewCategory : false), [subcategories, selectedViewCategory]);
+  const filteredViewAssetTypes = useMemo(() => assetTypes.filter(a => selectedViewSubcategory ? a.subcategory_id === selectedViewSubcategory : false), [assetTypes, selectedViewSubcategory]);
+  const filteredViewTaskCategories = useMemo(() => taskCategories.filter(tc => selectedViewSubcategory ? tc.subcategory_ids.includes(selectedViewSubcategory as number) : false), [taskCategories, selectedViewSubcategory]);
+  const filteredTasks = useMemo(() => {
+  if (!selectedViewCategory && !selectedViewSubcategory && !selectedViewAssetType && !selectedViewTaskCategory) {
+    // no filters applied → return empty list
+    return [];
+  }
+
+  return tasks.filter(t => {
     if (selectedViewTaskCategory && t.task_category_id !== selectedViewTaskCategory) return false;
     if (selectedViewAssetType && t.asset_type_id !== selectedViewAssetType) return false;
-    if (selectedViewSubcategory) { const asset = assetTypes.find(a => a.id === t.asset_type_id); if (!asset || asset.subcategory_id !== selectedViewSubcategory) return false; }
-    if (selectedViewCategory) { const asset = assetTypes.find(a => a.id === t.asset_type_id); const sub = subcategories.find(s => s.id === asset?.subcategory_id); if (!sub || sub.category_id !== selectedViewCategory) return false; }
+    if (selectedViewSubcategory) {
+      const asset = assetTypes.find(a => a.id === t.asset_type_id);
+      if (!asset || asset.subcategory_id !== selectedViewSubcategory) return false;
+    }
+    if (selectedViewCategory) {
+      const asset = assetTypes.find(a => a.id === t.asset_type_id);
+      const sub = subcategories.find(s => s.id === asset?.subcategory_id);
+      if (!sub || sub.category_id !== selectedViewCategory) return false;
+    }
     return true;
-  }), [tasks, selectedViewCategory, selectedViewSubcategory, selectedViewAssetType, selectedViewTaskCategory, assetTypes, subcategories]);
+  });
+}, [tasks, selectedViewCategory, selectedViewSubcategory, selectedViewAssetType, selectedViewTaskCategory, assetTypes, subcategories]);
+
 
   const handleCreateTask = async (e: FormEvent) => {
     e.preventDefault();
-    if (!selectedAssetType || !selectedTaskCategory || !taskName.trim()) return;
+    if (!selectedAssetTypes || !selectedTaskCategory || !taskName.trim()) return;
     setCreating(true);
     try {
       const res = await fetch(`${BASE_URL}/api/suggested_tasks`, {
@@ -97,7 +129,7 @@ export default function TasksPage() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          asset_type_id: selectedAssetType,
+          asset_type_ids: selectedAssetTypes,
           task_category_id: selectedTaskCategory,
           name: taskName.trim(),
           standard_value: standardValue.trim() || null,
@@ -107,10 +139,17 @@ export default function TasksPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create task");
-      setTasks(prev => [...prev, data]);
-      toast.success("Task created successfully");
+      setTasks(prev => [...prev, ...data.createdTasks]);
+      if (data.createdTasks.length) {
+        toast.success(`Task created for ${data.createdTasks.length} asset type(s)`);
+      }
+
+      // Show toast for tasks that already existed
+      if (data.existingTasks.length) {
+        toast.info(`${data.existingTasks.length} asset type(s) already had this task`);
+      }
       setTaskName(""); setStandardValue(""); setUnit(""); setRemarks("");
-      setSelectedCategory(""); setSelectedSubcategory(""); setSelectedAssetType(""); setSelectedTaskCategory("");
+      setSelectedCategory(""); setSelectedSubcategory(""); setSelectedAssetTypes([]); setSelectedTaskCategory("");
     } catch (err: any) { toast.error(err.message || "Failed to create task"); }
     finally { setCreating(false); }
   };
@@ -197,14 +236,14 @@ export default function TasksPage() {
               <div className="flex gap-4">
                 <div className="flex-1">
                   <label className="label font-bold">Category</label>
-                  <select className="select select-bordered w-full" value={selectedCategory} onChange={e => { setSelectedCategory(Number(e.target.value)); setSelectedSubcategory(""); setSelectedAssetType(""); setSelectedTaskCategory(""); }}>
+                  <select className="select select-bordered w-full" value={selectedCategory} onChange={e => { setSelectedCategory(Number(e.target.value)); setSelectedSubcategory(""); setSelectedAssetTypes([]); setSelectedTaskCategory(""); }}>
                     <option value="">Select category</option>
                     {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </div>
                 <div className="flex-1">
                   <label className="label font-bold">Subcategory</label>
-                  <select className="select select-bordered w-full" value={selectedSubcategory} onChange={e => { setSelectedSubcategory(Number(e.target.value)); setSelectedAssetType(""); setSelectedTaskCategory(""); }} disabled={!selectedCategory}>
+                  <select className="select select-bordered w-full" value={selectedSubcategory} onChange={e => { setSelectedSubcategory(Number(e.target.value)); setSelectedAssetTypes([]); setSelectedTaskCategory("");}} disabled={!selectedCategory}>
                     <option value="">Select subcategory</option>
                     {filteredSubcategories.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
@@ -214,15 +253,47 @@ export default function TasksPage() {
               {/* Asset Type + Task Category */}
               <div className="flex gap-4">
                 <div className="flex-1">
-                  <label className="label font-bold">Asset Type</label>
-                  <select className="select select-bordered w-full" value={selectedAssetType} onChange={e => { setSelectedAssetType(Number(e.target.value)); setSelectedTaskCategory(""); }} disabled={!selectedSubcategory}>
-                    <option value="">Select asset type</option>
-                    {filteredAssetTypes.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                  </select>
+                  <label className="label font-bold">Asset Types</label>
+                  <div className="relative">
+                    <div className="min-h-10 rounded-md p-2 bg-base-200 absolute top-0 left-0 w-full z-10 border border-base-300">
+                      {!showDropdown && <div className=" cursor-pointer w-full" onClick={()=> setRefresh(!refresh)}><span className="text-gray-400">Select Asset Type</span></div>}
+                      {showDropdown && <div className="flex flex-col gap-1 ">
+                        <div className="max-h-40 overflow-y-auto">
+                          {filteredAssetTypes.length === 0 ? (
+                            <p className="text-sm text-base-content/50 italic py-2">
+                              No asset types for this subcategory
+                            </p>) : 
+                            (filteredAssetTypes.map(a => (
+                              <label key={a.id} className="flex items-center gap-2 bg-white m-1 rounded">
+                                <input
+                                  type="checkbox"
+                                  value={a.id}
+                                  checked={selectedAssetTypes.includes(a.id)}
+                                  onChange={() => {
+                                    const id = a.id;
+                                    setSelectedAssetTypes(prev =>
+                                      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+                                    );
+                                    setSelectedTaskCategory(""); // reset task category when asset type changes
+                                  }}
+                                  className="checkbox checkbox-primary"
+                                />
+                                {a.name}
+                              </label>
+                              ))
+                            )}
+                          </div>
+                        <div className="flex justify-end">
+                          <button type="button" className="btn btn-sm btn-outline mt-2" onClick={assetTypesDropdownToggle}> Done </button>
+                        </div>
+                      </div>}
+                      
+                    </div>
+                  </div>
                 </div>
                 <div className="flex-1">
                   <label className="label font-bold">Task Category</label>
-                  <select className="select select-bordered w-full" value={selectedTaskCategory} onChange={e => setSelectedTaskCategory(Number(e.target.value))} disabled={!selectedAssetType}>
+                  <select className="select select-bordered w-full" value={selectedTaskCategory} onChange={e => setSelectedTaskCategory(Number(e.target.value))} disabled={!selectedAssetTypes.length}>
                     <option value="">Select task category</option>
                     {filteredTaskCategories.map(tc => <option key={tc.id} value={tc.id}>{tc.name}</option>)}
                   </select>
@@ -255,7 +326,7 @@ export default function TasksPage() {
 
               {/* Submit */}
               <div className="sm:col-span-2 flex justify-end">
-                <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={!taskName.trim() || !selectedAssetType || !selectedTaskCategory || creating}>
+                <button type="submit" className="btn btn-primary w-full sm:w-auto" disabled={!taskName.trim() || !selectedAssetTypes.length || !selectedTaskCategory || creating}>
                   {creating ? "Saving..." : "Add Task"}
                 </button>
               </div>

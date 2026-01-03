@@ -12,57 +12,58 @@ interface Props {
 
 const MobUpdateSchedulePage: React.FC<Props> = ({ schedule }) => {
     const router = useRouter();
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-
-    // Original schedule data for change detection
-    const originalData = useMemo(
-        () => ({
-            title: schedule.schedule_name || "",      // editable
-            asset_name: schedule.asset_name || "",      // read-only
-            asset_model: schedule.asset_model || "",    // read-only
-            frequency: schedule.frequency || "daily", // editable
-            start_date: schedule.start_date?.slice(0, 10) || "", // read-only
-            end_date: schedule.end_date?.slice(0, 10) || "",     // editable
-            status: schedule.status || "active",     // read-only
-            notes: schedule.notes || "",              // editable
-        }),
-        [schedule]
-    );
-
-    const frequencies = [
-        "Daily",
-        "Weekly",
-        "Every 2 Weeks",
-        "Monthly",
-        "Quarterly",
-        "Yearly",
-    ];
-
-    const [formData, setFormData] = useState(originalData);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-
-    const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-    ) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
-    };
-
-    // Check if form changed
-    const hasChanges = useMemo(() => {
-        return Object.keys(originalData).some((key) => {
-            const a = formData[key as keyof typeof formData];
-            const b = originalData[key as keyof typeof originalData];
-            return (typeof a === "string" ? a.trim() : a) !==
-                (typeof b === "string" ? b.trim() : b);
-        });
-    }, [formData, originalData]);
-
-    const handleCancel = () => {
-        setFormData(originalData);
-        toast.info("Form reset to original values");
-    };
-
+        const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+    
+        // Original schedule data for change detection
+        const originalData = useMemo(
+            () => ({
+                title: schedule.schedule_name || "",       // editable
+                asset_name: schedule.asset_name || "",    // read-only
+                asset_model: schedule.asset_model || "",  // read-only
+                frequency: schedule.frequency || "daily", // editable
+                start_date: schedule.start_date?.slice(0, 10) || "", // read-only
+                end_date: schedule.end_date?.slice(0, 10) || "",     // editable
+                status: schedule.status || "active",      // read-only
+                notes: schedule.notes || "",              // editable
+                standard_value: schedule.standard_value || "",  
+            }),
+            [schedule]
+        );
+    
+        const frequencies = [
+            "Daily",
+            "Weekly",
+            "Every 2 Weeks",
+            "Monthly",
+            "Quarterly",
+            "Yearly",
+        ];
+    
+        const [formData, setFormData] = useState(originalData);
+        const [isSubmitting, setIsSubmitting] = useState(false);
+    
+        const handleChange = (
+            e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+        ) => {
+            const { name, value } = e.target;
+            setFormData((prev) => ({ ...prev, [name]: value }));
+        };
+    
+        // Check if form changed
+        const hasChanges = useMemo(() => {
+            return Object.keys(originalData).some((key) => {
+                const a = formData[key as keyof typeof formData];
+                const b = originalData[key as keyof typeof originalData];
+                return (typeof a === "string" ? a.trim() : a) !==
+                    (typeof b === "string" ? b.trim() : b);
+            });
+        }, [formData, originalData]);
+    
+        const handleCancel = () => {
+            setFormData(originalData);
+            toast.info("Form reset to original values");
+        };
+    
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!hasChanges) {
@@ -72,15 +73,15 @@ const MobUpdateSchedulePage: React.FC<Props> = ({ schedule }) => {
 
         setIsSubmitting(true);
         try {
-            // Only send editable fields
+            // Include standard_value and unit in payload
             const payload = {
                 schedule_name: formData.title,
                 end_date: formData.end_date,
                 notes: formData.notes,
-                frequency: formData.frequency, // include if you want it editable
+                frequency: formData.frequency,
+                standard_value: formData.standard_value
             };
 
-            console.log("Schedule Id:", schedule.id);
             const res = await fetch(`${baseUrl}/api/schedules/update/${schedule.id}`, {
                 method: "PUT",
                 credentials: "include",
@@ -150,6 +151,18 @@ const MobUpdateSchedulePage: React.FC<Props> = ({ schedule }) => {
                                 </option>
                             ))}
                         </select>
+                    </div>
+
+                    {/* Standard Value (editable) */}
+                    <div>
+                        <label className="label"><span className="label-text">Standard Value</span></label>
+                        <input
+                            type="text"
+                            name="standard_value"
+                            value={formData.standard_value}
+                            onChange={handleChange}
+                            className="input input-bordered w-full"
+                        />
                     </div>
 
                     {/* Start Date (read-only) */}

@@ -27,7 +27,7 @@ const AddNewSchedulesPage = async () => {
   const assets: Asset[] = data.assets || [];
         
   return (
-     mobileCheck ? <MobAddSchedulePage assets={assets}/> : <AddSchedulePage assets={assets}/>
+     mobileCheck ? <MobAddSchedulePage assets={assets}/> : <AddSchedulePage />
   )
 }
 
