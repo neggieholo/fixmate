@@ -7,7 +7,6 @@ import AssetsList from "./AssetsList";
 import TaskCategoryList from "./TaskCategoryList";
 import SuggestedTasksList from "./SuggestedTasksList";
 import { SuggestedTask } from "@/app/utlis/interfaces";
-import AddScheduleDetailsForm from "./AddScheduleDetailsForm";
 import AddTaskDetailsForm from "./AddTaskDetailsForm";
 
 const AddSchedulePage: React.FC = () => {
